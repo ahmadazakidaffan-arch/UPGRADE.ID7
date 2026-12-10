@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UPGRADE.ID</title>
+<meta name="theme-color" content="#17191E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#17191E;--card:#20232A;--line:#2D3139;--text:#E8EAED;--mute:#9AA0AA;--accent:#A3E635;--ink:#17191E;--good:#A3E635;--bad:#FB7185;--info:#7DD3FC;color-scheme:dark}
+[data-theme=light]{--bg:#F4F5F7;--card:#FFFFFF;--line:#E3E5E9;--text:#17191E;--mute:#5F6672;--good:#3F6212;--bad:#BE123C;--info:#0369A1;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text)}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;padding-top:env(safe-area-inset-top)}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.brand{font-weight:800;letter-spacing:-.02em;font-size:20px}
+.brand span{color:var(--accent)}
+[data-theme=light] .brand span{color:#4D7C0F}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mute)}
+main{padding:16px 16px 104px;max-width:640px;margin:0 auto}
+h1{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-bottom:12px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;min-height:56px;font-size:11px;color:var(--mute)}
+.tabs a[aria-current=page]{color:var(--text);font-weight:700}
+.tabs a[aria-current=page] svg{color:var(--accent)}
+[data-theme=light] .tabs a[aria-current=page] svg{color:#4D7C0F}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--ink);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.hero{padding:20px 18px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mute)}
+.big{font-size:36px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:4px 0 12px}
+.row{display:flex;gap:12px}
+.row>div{flex:1}
+.val{font-size:17px;font-weight:700;margin-top:2px}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.grid .val{font-size:19px}
+.sub{font-size:12px;color:var(--mute);margin-top:2px}
+.good{color:var(--good)}.bad{color:var(--bad)}.info{color:var(--info)}
+h2{font-size:16px;font-weight:700;margin:6px 0 10px}
+.list .item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.empty{text-align:center;color:var(--mute);padding:28px 12px}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:420px;margin:0 auto}
+.brand.big{font-size:34px}
+.tag{color:var(--mute);margin:4px 0 28px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:14px}
+input{display:block;width:100%;margin-top:6px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.btn{width:100%;min-height:50px;border:0;border-radius:12px;background:var(--accent);color:var(--ink);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.6}
+.err{color:var(--bad);min-height:22px;font-size:14px;margin-bottom:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 20px}
+.seg button{flex:1;min-height:46px;border:0;background:transparent;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Kunci publik ini aman ada di aplikasi. Data tetap dilindungi login dan RLS.
+const SUPABASE_URL = 'https://alkdexofwuqonbrzrheo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable__164r5clD6OL9EF44dXkQg_BlzrpJW-';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app');
+const rp = n => new Intl.NumberFormat('id-ID', {style: 'currency', currency: 'IDR', maximumFractionDigits: 0}).format(n || 0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const tgl = d => new Date(d + 'T00:00:00').toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'});
+
+/* ---------- Tema ---------- */
+const mq = matchMedia('(prefers-color-scheme: dark)');
+const getPref = () => { try { return localStorage.getItem('theme') || 'system'; } catch (e) { return 'system'; } };
+const setPref = v => { try { localStorage.setItem('theme', v); } catch (e) {} };
+function applyTheme() {
+  const p = getPref();
+  const t = p === 'system' ? (mq.matches ? 'dark' : 'light') : p;
+  document.documentElement.dataset.theme = t;
+  $('meta[name=theme-color]').content = t === 'dark' ? '#17191E' : '#F4F5F7';
+}
+mq.addEventListener('change', applyTheme);
+
+/* ---------- Ikon ---------- */
+const ICONS = {
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  box: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  wallet: '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const TABS = [['dashboard', 'Dashboard', 'home'], ['inventaris', 'Inventaris', 'box'], ['transaksi', 'Transaksi', 'repeat'], ['keuangan', 'Keuangan', 'wallet'], ['laporan', 'Laporan', 'chart']];
+
+/* ---------- Sesi dan rute ---------- */
+let session = null;
+sb.auth.onAuthStateChange((event, s) => { session = s; setTimeout(route, 0); });
+addEventListener('hashchange', route);
+
+function route() {
+  applyTheme();
+  if (!session) return renderLogin();
+  const id = (location.hash || '#dashboard').slice(1);
+  const [base, arg] = id.split('/');
+  const cur = base === 'pengaturan' || base === 'unit' || TABS.some(t => t[0] === base) ? base : 'dashboard';
+  shell(cur === 'unit' ? 'inventaris' : cur);
+  const v = $('#view');
+  if (cur === 'dashboard') { DATA = null; dashboard(v); }
+  else if (cur === 'pengaturan') settings(v);
+  else if (window.FITUR && FITUR[cur]) FITUR[cur](v, arg);
+  else placeholder(v, cur);
+}
+
+function shell(cur) {
+  app.innerHTML = `<header class="top"><div class="brand">UPGRADE<span>.ID</span></div>
+    <a class="iconbtn" href="#pengaturan" aria-label="Pengaturan">${ic('sliders')}</a></header>
+    <main id="view"></main>
+    <nav class="tabs" aria-label="Menu utama">${TABS.map(t =>
+      `<a href="#${t[0]}" ${t[0] === cur ? 'aria-current="page"' : ''}>${ic(t[2])}<span>${t[1]}</span></a>`).join('')}</nav>`;
+}
+
+/* ---------- Login ---------- */
+function renderLogin() {
+  app.innerHTML = `<div class="login"><div class="brand big">UPGRADE<span>.ID</span></div>
+    <p class="tag">Smarter Tech. Better Value.</p>
+    <form id="lf" novalidate>
+      <label>Email<input id="em" type="email" autocomplete="username" inputmode="email" required></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <p id="msg" class="err" role="alert"></p>
+      <button class="btn" id="lb">Masuk</button>
+    </form></div>`;
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const msg = $('#msg'), btn = $('#lb');
+    const email = $('#em').value.trim(), password = $('#pw').value;
+    if (!email || !password) { msg.textContent = 'Isi email dan password.'; return; }
+    if (!navigator.onLine) { msg.textContent = 'Tidak ada koneksi internet.'; return; }
+    btn.disabled = true; msg.textContent = '';
+    const {error} = await sb.auth.signInWithPassword({email, password});
+    if (error) {
+      msg.textContent = /invalid login/i.test(error.message) ? 'Email atau password salah.' : 'Gagal masuk: ' + error.message;
+      btn.disabled = false;
+    }
+  };
+}
+
+/* ---------- Dashboard ---------- */
+const PERIODS = [['hari', 'Hari ini'], ['minggu', 'Minggu ini'], ['bulan', 'Bulan ini'], ['tahun', 'Tahun ini'], ['semua', 'Semua waktu']];
+let period = 'bulan', DATA = null;
+const AVAILABLE = ['baru_dibeli', 'dalam_pemeriksaan', 'dalam_perbaikan', 'siap_dijual'];
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function startOf(p) {
+  const n = new Date();
+  if (p === 'hari') return ymd(n);
+  if (p === 'minggu') { const d = new Date(n); d.setDate(n.getDate() - ((n.getDay() + 6) % 7)); return ymd(d); }
+  if (p === 'bulan') return ymd(new Date(n.getFullYear(), n.getMonth(), 1));
+  if (p === 'tahun') return ymd(new Date(n.getFullYear(), 0, 1));
+  return '0000-01-01';
+}
+async function all(make) {
+  let out = [], from = 0;
+  for (;;) {
+    const {data, error} = await make().range(from, from + 999);
+    if (error) throw error;
+    out = out.concat(data);
+    if (data.length < 1000) return out;
+    from += 1000;
+  }
+}
+async function dashboard(v) {
+  v.innerHTML = '<p class="empty">Memuat data...</p>';
+  try {
+    const [uf, cash] = await Promise.all([
+      all(() => sb.from('unit_financials').select('*').order('unit_id')),
+      all(() => sb.from('cash_transactions').select('trx_date,direction,category,amount,description')
+        .is('deleted_at', null).order('trx_date', {ascending: false}).order('created_at', {ascending: false}).order('id'))
+    ]);
+    DATA = {uf, cash};
+    draw(v);
+  } catch (e) {
+    v.innerHTML = `<p class="empty">Data belum bisa dimuat. Periksa koneksi internet, lalu muat ulang halaman.<br><small>${esc(e.message || e)}</small></p>`;
+  }
+}
+function draw(v) {
+  const {uf, cash} = DATA, from = startOf(period);
+  const sum = (a, f) => a.reduce((s, x) => s + Number(f(x) || 0), 0);
+  const stock = uf.filter(u => AVAILABLE.includes(u.status));
+  const sold = uf.filter(u => u.sale_date && u.sale_date >= from);
+  const omzet = sum(sold, u => u.sale_price), net = sum(sold, u => u.net_profit);
+  const gain = sum(sold.filter(u => u.net_profit > 0), u => u.net_profit);
+  const loss = -sum(sold.filter(u => u.net_profit < 0), u => u.net_profit);
+  const modal = sum(stock, u => u.total_capital), rep = sum(stock, u => u.repair_cost);
+  const saldo = sum(cash, c => c.direction === 'in' ? c.amount : -c.amount);
+  const per = cash.filter(c => c.trx_date >= from);
+  const kin = sum(per.filter(c => c.direction === 'in'), c => c.amount);
+  const kout = sum(per.filter(c => c.direction === 'out'), c => c.amount);
+  const label = PERIODS.find(p => p[0] === period)[1].toLowerCase();
+  const recent = cash.slice(0, 5);
+  v.innerHTML = `<h1>Dashboard</h1>
+    <div class="chips" role="group" aria-label="Periode">${PERIODS.map(p =>
+      `<button class="chip" data-p="${p[0]}" aria-pressed="${p[0] === period}">${p[1]}</button>`).join('')}</div>
+    <section class="card hero">
+      <div class="lbl">Keuntungan bersih, ${label}</div>
+      <div class="big num ${net < 0 ? 'bad' : 'good'}">${rp(net)}</div>
+      <div class="row"><div><div class="lbl">Untung dari unit</div><div class="val num good">${rp(gain)}</div></div>
+      <div><div class="lbl">Rugi dari unit</div><div class="val num bad">${rp(loss)}</div></div></div>
+      <p class="note">Hanya dihitung dari unit yang sudah terjual. Omzet dan saldo kas bukan keuntungan.</p>
+    </section>
+    <div class="grid">
+      <div class="card"><div class="lbl">Omzet penjualan</div><div class="val num">${rp(omzet)}</div></div>
+      <div class="card"><div class="lbl">Unit terjual</div><div class="val num">${sold.length}</div></div>
+      <div class="card"><div class="lbl">Unit tersedia</div><div class="val num info">${stock.length}</div></div>
+      <div class="card"><div class="lbl">Modal di stok</div><div class="val num">${rp(modal)}</div><div class="sub num">termasuk perbaikan ${rp(rep)}</div></div>
+      <div class="card"><div class="lbl">Saldo kas</div><div class="val num">${rp(saldo)}</div></div>
+      <div class="card"><div class="lbl">Kas ${label}</div><div class="sub num good">Masuk ${rp(kin)}</div><div class="sub num bad">Keluar ${rp(kout)}</div></div>
+    </div>
+    <h2>Transaksi terbaru</h2>
+    <div class="card list">${recent.length ? recent.map(c => `<div class="item"><div><div>${esc(c.description || c.category)}</div>
+      <div class="sub">${esc(c.category)}, ${tgl(c.trx_date)}</div></div>
+      <div class="num ${c.direction === 'in' ? 'good' : 'bad'}">${c.direction === 'in' ? '+' : '−'} ${rp(c.amount)}</div></div>`).join('')
+      : '<p class="empty">Belum ada transaksi. Catat pembelian unit pertama Anda untuk memulai.</p>'}</div>`;
+  v.querySelectorAll('.chip').forEach(b => b.onclick = () => { period = b.dataset.p; draw(v); });
+}
+
+/* ---------- Pengaturan ---------- */
+function settings(v) {
+  const p = getPref();
+  const opt = [['light', 'Terang'], ['dark', 'Gelap'], ['system', 'Ikuti sistem']];
+  v.innerHTML = `<h1>Pengaturan</h1>
+    <div class="lbl">Tema tampilan</div>
+    <div class="seg" role="group" aria-label="Tema">${opt.map(o =>
+      `<button data-t="${o[0]}" aria-pressed="${o[0] === p}">${o[1]}</button>`).join('')}</div>
+    <div class="card" style="margin-bottom:20px"><div class="lbl">Akun</div><div class="val">${esc(session.user.email)}</div>
+      <div class="sub">UPGRADE.ID versi 0.1.0</div></div>
+    <button class="btn ghost" id="out">Keluar dari akun</button>`;
+  v.querySelectorAll('.seg button').forEach(b => b.onclick = () => { setPref(b.dataset.t); applyTheme(); settings(v); });
+  $('#out').onclick = () => sb.auth.signOut();
+}
+
+/* ---------- Halaman yang menyusul ---------- */
+function placeholder(v, id) {
+  const t = TABS.find(x => x[0] === id)[1];
+  v.innerHTML = `<h1>${t}</h1><div class="card empty">Halaman ${t} dibuat pada tahap berikutnya.</div>`;
+}
+
+applyTheme();
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+</script>
+<script src="fitur.js"></script>
+</body>
+</html>
