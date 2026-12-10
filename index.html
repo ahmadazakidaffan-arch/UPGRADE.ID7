@@ -159,7 +159,7 @@ function renderLogin() {
 /* ---------- Dashboard ---------- */
 const PERIODS = [['hari', 'Hari ini'], ['minggu', 'Minggu ini'], ['bulan', 'Bulan ini'], ['tahun', 'Tahun ini'], ['semua', 'Semua waktu']];
 let period = 'bulan', DATA = null;
-const AVAILABLE = ['baru_dibeli', 'dalam_pemeriksaan', 'dalam_perbaikan', 'siap_dijual'];
+const AVAILABLE = ['baru_dibeli', 'dalam_pemeriksaan', 'dalam_perbaikan', 'siap_dijual', 'sudah_diposting', 'booking', 'retur'];
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function startOf(p) {
   const n = new Date();
@@ -259,6 +259,7 @@ applyTheme();
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
 </script>
 <script src="fitur.js"></script>
+<script src="unitform.js"></script>
 <script src="keuangan.js"></script>
 </body>
 </html>
