@@ -32,7 +32,8 @@ function form(v, title, fields, save, back) {
     const a = `name="${f.n}"`;
     const c = f.t === 'select'
       ? `<select ${a}>${f.o.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`
-      : `<input ${a} type="${f.t || 'text'}" value="${esc(f.v ?? '')}" ${f.t === 'number' ? 'inputmode="numeric" min="0" step="1"' : ''}>`;
+      : f.t === 'number' ? `<input ${a} type="text" inputmode="numeric" data-rp autocomplete="off" value="${f.v ? fmtNum(f.v) : ''}">`
+      : `<input ${a} type="${f.t || 'text'}" value="${esc(f.v ?? '')}">`;
     return `<label>${f.l}${f.req ? ' *' : ''}${c}</label>`;
   }).join('')}<p class="err" id="fe" role="alert"></p><button class="btn" id="fs">Simpan</button><button type="button" class="btn sec" id="fb">Batal</button></form>`;
   $('#fb').onclick = back;
@@ -44,7 +45,7 @@ function form(v, title, fields, save, back) {
       const raw = e.target.elements[f.n].value.trim();
       if (f.req && !raw) { fe.textContent = 'Isi kolom ' + f.l + '.'; return; }
       if (f.t === 'number') {
-        const n = raw === '' ? 0 : Number(raw);
+        const n = parseRp(raw);
         if (!Number.isInteger(n) || n < 0) { fe.textContent = f.l + ' harus angka bulat, 0 atau lebih.'; return; }
         if (f.pos && n <= 0) { fe.textContent = f.l + ' harus lebih dari 0.'; return; }
         d[f.n] = n;

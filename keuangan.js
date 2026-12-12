@@ -40,13 +40,13 @@ function manual(v, dir, back) {
   v.innerHTML = `<h1>${dir === 'in' ? 'Tambah pemasukan' : 'Tambah pengeluaran'}</h1><form id="mf" class="stack" novalidate>
     <label>Tanggal *<input name="d" type="date" value="${ymd(new Date())}"></label>
     <label>Kategori<select name="c">${cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label>
-    <label>Nominal (Rp) *<input name="a" type="number" inputmode="numeric" min="1" step="1"></label>
+    <label>Nominal (Rp) *<input name="a" type="text" inputmode="numeric" data-rp autocomplete="off"></label>
     <label>Keterangan<input name="n"></label><p class="err" id="me" role="alert"></p>
     <button class="btn" id="mb">Simpan</button><button type="button" class="btn sec" id="mc">Batal</button></form>`;
   $('#mc').onclick = back;
   $('#mf').onsubmit = async e => {
     e.preventDefault();
-    const f = e.target.elements, a = Number(f.a.value);
+    const f = e.target.elements, a = parseRp(f.a.value);
     if (!f.d.value || !Number.isInteger(a) || a <= 0) { $('#me').textContent = 'Isi tanggal dan nominal (angka bulat lebih dari 0).'; return; }
     $('#mb').disabled = true;
     const r = await sb.from('cash_transactions').insert({trx_date: f.d.value, direction: dir, category: f.c.value, amount: a, description: f.n.value.trim() || null});

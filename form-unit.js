@@ -56,6 +56,7 @@ const sel = (n, l, opts, val, other) => {
 };
 const chk = (n, l, opts, vals) => `<fieldset class="chk"><legend>${l}</legend>${opts.map(x =>
   `<label class="ck"><input type="checkbox" name="${n}" value="${esc(x)}" ${(vals || []).includes(x) ? 'checked' : ''}>${esc(x)}</label>`).join('')}</fieldset>`;
+const money = (n, l, val) => `<label>${l}<input name="${n}" type="text" inputmode="numeric" data-rp autocomplete="off" value="${val ? fmtNum(val) : ''}"></label>`;
 const inp = (n, l, val, t = 'text', extra = '') => `<label>${l}<input name="${n}" type="${t}" value="${esc(val ?? '')}" ${extra}></label>`;
 
 F.formUnit = async (v, id, back) => {
@@ -81,9 +82,9 @@ F.formUnit = async (v, id, back) => {
     <h2>Kondisi</h2>${sel('physical_condition', 'Kondisi fisik', L.fisik, u.physical_condition)}${sel('function_condition', 'Kondisi fungsi', L.fungsi, u.function_condition)}
     ${chk('minus_list', 'Daftar minus', L.minus, u.minus_list)}${inp('minus_notes', 'Catatan minus', u.minus_notes)}
     <h2>Pembelian dan harga</h2>${inp('purchase_date', 'Tanggal pembelian *', p.purchase_date || ymd(new Date()), 'date')}${inp('seller_name', 'Sumber atau nama penjual', p.seller_name)}
-    ${inp('price', 'Harga beli (Rp) *', p.price, 'number', 'inputmode="numeric" min="0" step="1"')}${sel('payment_method', 'Metode pembayaran', L.bayar, p.payment_method)}
-    ${inp('planned_price', 'Harga jual rencana (Rp)', u.planned_price ?? 0, 'number', 'inputmode="numeric" min="0" step="1"')}
-    ${inp('extra_cost', 'Biaya tambahan (Rp)', u.extra_cost ?? 0, 'number', 'inputmode="numeric" min="0" step="1"')}
+    ${money('price', 'Harga beli (Rp) *', p.price)}${sel('payment_method', 'Metode pembayaran', L.bayar, p.payment_method)}
+    ${money('planned_price', 'Harga jual rencana (Rp)', u.planned_price)}
+    ${money('extra_cost', 'Biaya tambahan (Rp)', u.extra_cost)}
     <label>Status unit<select name="status" ${sold ? 'disabled' : ''}>${stat.map(s => `<option value="${s[0]}" ${s[0] === (u.status || 'baru_dibeli') ? 'selected' : ''}>${s[1]}</option>`).join('')}</select></label>
     ${inp('notes', 'Catatan tambahan', u.notes)}<p class="err" id="fe" role="alert"></p>
     <button class="btn" id="fs">${id ? 'Simpan perubahan' : 'Simpan'}</button><button type="button" class="btn sec" id="fb">Batal</button></form>`;
@@ -97,7 +98,7 @@ F.formUnit = async (v, id, back) => {
   $('#fb').onclick = back;
   f.onsubmit = async e => {
     e.preventDefault();
-    const fe = $('#fe'), num = n => { const r = f.elements[n].value.trim(); return r === '' ? 0 : Number(r); };
+    const fe = $('#fe'), num = n => parseRp(f.elements[n].value);
     const price = num('price'), plan = num('planned_price'), extra = num('extra_cost');
     fe.textContent = '';
     if (!g('category')) return fe.textContent = 'Pilih kategori.';
