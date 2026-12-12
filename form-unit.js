@@ -1,4 +1,4 @@
-/* UPGRADE.ID - Tahap 4: form unit dengan dropdown, edit unit, riwayat perubahan */
+/* UPGRADE.ID - Tahap 4: form unit dengan dropdown, edit unit, riwayat perubahan (versi 4b) */
 (() => {
 const F = window.FITUR || (window.FITUR = {});
 const L = {
@@ -53,7 +53,7 @@ const sel = (n, l, opts, val, other) => {
   if (other) o.push('Lainnya');
   const cur = useOther ? 'Lainnya' : val;
   return `<label>${l}<select name="${n}" data-o="${other ? 1 : 0}"><option value="">Pilih...</option>${o.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` +
-    (other ? `<label class="ox" data-for="${n}" ${useOther ? '' : 'hidden'}>${l.replace(' *', '')}, tulis sendiri<input name="${n}_x" value="${useOther ? esc(val) : ''}"></label>` : '');
+    (other ? `<label class="ox" data-for="${n}" style="${useOther ? '' : 'display:none'}">${l.replace(' *', '')}, tulis sendiri<input name="${n}_x" value="${useOther ? esc(val) : ''}"></label>` : '');
 };
 const chk = (n, l, opts, vals) => `<fieldset class="chk"><legend>${l}</legend>${opts.map(x =>
   `<label class="ck"><input type="checkbox" name="${n}" value="${esc(x)}" ${(vals || []).includes(x) ? 'checked' : ''}>${esc(x)}</label>`).join('')}</fieldset>`;
@@ -94,7 +94,7 @@ F.formUnit = async (v, id, back) => {
   const ga = n => [...f.querySelectorAll(`input[name="${n}"]:checked`)].map(x => x.value);
   const models = () => { const b = f.elements.brand.value === 'Lainnya' ? f.elements.brand_x.value.trim() : f.elements.brand.value;
     $('#ml').innerHTML = [...new Set([...(MODEL[b] || []), ...rows.filter(r => !b || r.brand === b).map(r => r.model)])].map(m => `<option value="${esc(m)}">`).join(''); };
-  f.onchange = e => { const o = f.querySelector(`.ox[data-for="${e.target.name}"]`); if (o) o.hidden = e.target.value !== 'Lainnya'; if (e.target.name === 'brand') models(); };
+  f.onchange = e => { const o = f.querySelector(`.ox[data-for="${e.target.name}"]`); if (o) o.style.display = e.target.value === 'Lainnya' ? '' : 'none'; if (e.target.name === 'brand') models(); };
   models();
   $('#fb').onclick = back;
   f.onsubmit = async e => {
