@@ -62,6 +62,9 @@ input{display:block;width:100%;margin-top:6px;min-height:48px;padding:0 14px;bor
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 20px}
 .seg button{flex:1;min-height:46px;border:0;background:transparent;color:var(--mute);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:700}
+.lnk{background:none;border:0;color:var(--good);min-height:44px;padding:0;cursor:pointer;text-align:left;font-size:15px}
+.pw{position:relative;margin-top:6px}.pw input{margin-top:0;padding-right:48px}
+.eye{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -72,6 +75,9 @@ input{display:block;width:100%;margin-top:6px;min-height:48px;padding:0 14px;bor
 // Kunci publik ini aman ada di aplikasi. Data tetap dilindungi login dan RLS.
 const SUPABASE_URL = 'https://alkdexofwuqonbrzrheo.supabase.co';
 const SUPABASE_KEY = 'sb_publishable__164r5clD6OL9EF44dXkQg_BlzrpJW-';
+const AUTH_HASH = location.hash + location.search;
+const AUTH_FAIL = /error_code=otp_expired|error=access_denied|error_description=/.test(AUTH_HASH);
+let recovery = false, loginNote = '', failShown = false;
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -99,6 +105,7 @@ const ICONS = {
   repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
   wallet: '<rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
   chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
   sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>'
 };
 const ic = k => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
@@ -106,11 +113,12 @@ const TABS = [['dashboard', 'Dashboard', 'home'], ['inventaris', 'Inventaris', '
 
 /* ---------- Sesi dan rute ---------- */
 let session = null;
-sb.auth.onAuthStateChange((event, s) => { session = s; setTimeout(route, 0); });
+sb.auth.onAuthStateChange((event, s) => { if (event === 'PASSWORD_RECOVERY') recovery = true; session = s; setTimeout(route, 0); });
 addEventListener('hashchange', route);
 
 function route() {
   applyTheme();
+  if (recovery) return renderReset();
   if (!session) return renderLogin();
   const id = (location.hash || '#dashboard').slice(1);
   const [base, arg] = id.split('/');
@@ -138,12 +146,17 @@ function renderLogin() {
     <form id="lf" novalidate>
       <label>Email<input id="em" type="email" autocomplete="username" inputmode="email" required></label>
       <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button type="button" class="lnk" id="fp">Lupa kata sandi?</button>
       <p id="msg" class="err" role="alert"></p>
       <button class="btn" id="lb">Masuk</button>
     </form></div>`;
+  $('#fp').onclick = renderForgot;
+  if (loginNote) { $('#msg').textContent = loginNote; $('#msg').style.color = 'var(--good)'; loginNote = ''; }
+  else if (AUTH_FAIL && !failShown) { failShown = true; $('#msg').textContent = 'Tautan reset tidak valid atau sudah kedaluwarsa. Minta tautan baru lewat "Lupa kata sandi?".'; }
   $('#lf').onsubmit = async e => {
     e.preventDefault();
     const msg = $('#msg'), btn = $('#lb');
+    msg.style.color = '';
     const email = $('#em').value.trim(), password = $('#pw').value;
     if (!email || !password) { msg.textContent = 'Isi email dan password.'; return; }
     if (!navigator.onLine) { msg.textContent = 'Tidak ada koneksi internet.'; return; }
@@ -153,6 +166,61 @@ function renderLogin() {
       msg.textContent = /invalid login/i.test(error.message) ? 'Email atau password salah.' : 'Gagal masuk: ' + error.message;
       btn.disabled = false;
     }
+  };
+}
+
+/* ---------- Lupa dan reset kata sandi ---------- */
+function renderForgot() {
+  app.innerHTML = `<div class="login"><div class="brand big">UPGRADE<span>.ID</span></div><p class="tag">Pulihkan akses akun Anda.</p>
+    <form id="ff2" novalidate><label>Email terdaftar<input id="fe2" type="email" autocomplete="username" inputmode="email" required></label>
+    <p id="fm" class="err" role="alert"></p><button class="btn" id="fb2">Kirim link reset password</button></form>
+    <button type="button" class="lnk" id="bk2" style="margin-top:8px">Kembali ke halaman masuk</button></div>`;
+  $('#bk2').onclick = renderLogin;
+  $('#ff2').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('#fm'), b = $('#fb2'), email = $('#fe2').value.trim();
+    m.style.color = ''; m.textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { m.textContent = 'Masukkan alamat email yang valid.'; return; }
+    if (!navigator.onLine) { m.textContent = 'Tidak ada koneksi internet.'; return; }
+    b.disabled = true;
+    const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    if (error) {
+      m.textContent = /rate|too many|seconds/i.test(error.message) ? 'Terlalu banyak permintaan. Tunggu beberapa menit, lalu coba lagi.' : 'Gagal mengirim email. Periksa koneksi internet, lalu coba lagi.';
+      b.disabled = false; return;
+    }
+    m.style.color = 'var(--good)';
+    m.textContent = 'Jika email terdaftar, link reset password sudah dikirim. Cek kotak masuk dan folder spam.';
+    setTimeout(() => { b.disabled = false; }, 30000);
+  };
+}
+const pwField = (id, label) => `<label>${label}<div class="pw"><input id="${id}" type="password" autocomplete="new-password"><button type="button" class="eye" data-t="${id}" aria-label="Tampilkan atau sembunyikan kata sandi">${ic('eye')}</button></div></label>`;
+function renderReset() {
+  app.innerHTML = `<div class="login"><div class="brand big">UPGRADE<span>.ID</span></div><p class="tag">Buat kata sandi baru.</p>
+    <form id="rf" novalidate>${pwField('np', 'Kata sandi baru (minimal 8 karakter)')}${pwField('cp', 'Konfirmasi kata sandi baru')}
+    <p id="rm" class="err" role="alert"></p><button class="btn" id="rb">Simpan kata sandi baru</button></form>
+    <button type="button" class="lnk" id="rc" style="margin-top:8px">Batal</button></div>`;
+  app.querySelectorAll('.eye').forEach(b => b.onclick = () => { const i = $('#' + b.dataset.t); i.type = i.type === 'password' ? 'text' : 'password'; });
+  $('#rc').onclick = async () => { recovery = false; await sb.auth.signOut(); history.replaceState(null, '', location.pathname); route(); };
+  $('#rf').onsubmit = async e => {
+    e.preventDefault();
+    const m = $('#rm'), b = $('#rb'), a = $('#np').value, c = $('#cp').value;
+    m.textContent = '';
+    if (a.length < 8) { m.textContent = 'Kata sandi baru minimal 8 karakter.'; return; }
+    if (a !== c) { m.textContent = 'Konfirmasi kata sandi tidak sama.'; return; }
+    b.disabled = true;
+    const {error} = await sb.auth.updateUser({password: a});
+    if (error) {
+      const t = error.message || '';
+      m.textContent = /different/i.test(t) ? 'Kata sandi baru harus berbeda dari yang lama.'
+        : /session|expired|jwt|token/i.test(t) ? 'Sesi pemulihan tidak valid atau sudah kedaluwarsa. Minta tautan baru lewat "Lupa kata sandi?".'
+        : /at least|weak|short/i.test(t) ? 'Kata sandi terlalu pendek atau lemah. Gunakan minimal 8 karakter.' : 'Gagal menyimpan kata sandi. Coba lagi.';
+      b.disabled = false; return;
+    }
+    loginNote = 'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.';
+    recovery = false;
+    await sb.auth.signOut();
+    history.replaceState(null, '', location.pathname);
+    route();
   };
 }
 
@@ -259,7 +327,7 @@ applyTheme();
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
 </script>
 <script src="fitur.js"></script>
-<script src="unitform.js"></script>
 <script src="keuangan.js"></script>
+<script src="form-unit.js"></script>
 </body>
 </html>
