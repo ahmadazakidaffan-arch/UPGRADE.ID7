@@ -42,6 +42,7 @@ const ok = r => { if (r.error) throw r.error; return r.data; };
 document.head.insertAdjacentHTML('beforeend', `<style>
 .chk{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:14px}.chk legend{font-size:14px;color:var(--mute);padding:0 6px}
 .ck{display:flex;align-items:center;min-height:44px;margin:0;color:var(--text)}.ck input{display:inline-block;width:auto;min-height:0;margin:0 10px 0 0}
+[hidden]{display:none!important}
 .fh{font-size:13px;margin-top:10px}.fh s{color:var(--mute)}
 </style>`);
 
@@ -52,7 +53,7 @@ const sel = (n, l, opts, val, other) => {
   if (other) o.push('Lainnya');
   const cur = useOther ? 'Lainnya' : val;
   return `<label>${l}<select name="${n}" data-o="${other ? 1 : 0}"><option value="">Pilih...</option>${o.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` +
-    (other ? `<label class="ox" data-for="${n}" ${useOther ? '' : 'hidden'}>${l}, tulis sendiri<input name="${n}_x" value="${useOther ? esc(val) : ''}"></label>` : '');
+    (other ? `<label class="ox" data-for="${n}" ${useOther ? '' : 'hidden'}>${l.replace(' *', '')}, tulis sendiri<input name="${n}_x" value="${useOther ? esc(val) : ''}"></label>` : '');
 };
 const chk = (n, l, opts, vals) => `<fieldset class="chk"><legend>${l}</legend>${opts.map(x =>
   `<label class="ck"><input type="checkbox" name="${n}" value="${esc(x)}" ${(vals || []).includes(x) ? 'checked' : ''}>${esc(x)}</label>`).join('')}</fieldset>`;
