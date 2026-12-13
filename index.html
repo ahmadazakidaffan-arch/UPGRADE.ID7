@@ -65,6 +65,8 @@ input{display:block;width:100%;margin-top:6px;min-height:48px;padding:0 14px;bor
 .lnk{background:none;border:0;color:var(--good);min-height:44px;padding:0;cursor:pointer;text-align:left;font-size:15px}
 .pw{position:relative;margin-top:6px}.pw input{margin-top:0;padding-right:48px}
 .eye{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer}
+.top .brand{display:flex;align-items:center;gap:10px}.top .brand img{border-radius:9px}.top .brand b{font-weight:800}
+.logo{display:block;border-radius:20px;margin-bottom:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -146,7 +148,7 @@ function route() {
 }
 
 function shell(cur) {
-  app.innerHTML = `<header class="top"><div class="brand">UPGRADE<span>.ID</span></div>
+  app.innerHTML = `<header class="top"><div class="brand"><img src="logo.png" alt="" width="34" height="34"><b>UPGRADE<span>.ID</span></b></div>
     <a class="iconbtn" href="#pengaturan" aria-label="Pengaturan">${ic('sliders')}</a></header>
     <main id="view"></main>
     <nav class="tabs" aria-label="Menu utama">${TABS.map(t =>
@@ -155,8 +157,8 @@ function shell(cur) {
 
 /* ---------- Login ---------- */
 function renderLogin() {
-  app.innerHTML = `<div class="login"><div class="brand big">UPGRADE<span>.ID</span></div>
-    <p class="tag">Smarter Tech. Better Value.</p>
+  app.innerHTML = `<div class="login"><img class="logo" src="logo.png" alt="UPGRADE.ID" width="80" height="80"><div class="brand big">UPGRADE<span>.ID</span></div>
+    <p class="tag">Jual beli HP, lebih mudah</p>
     <form id="lf" novalidate>
       <label>Email<input id="em" type="email" autocomplete="username" inputmode="email" required></label>
       <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
@@ -185,7 +187,7 @@ function renderLogin() {
 
 /* ---------- Lupa dan reset kata sandi ---------- */
 function renderForgot() {
-  app.innerHTML = `<div class="login"><div class="brand big">UPGRADE<span>.ID</span></div><p class="tag">Pulihkan akses akun Anda.</p>
+  app.innerHTML = `<div class="login"><img class="logo" src="logo.png" alt="UPGRADE.ID" width="80" height="80"><div class="brand big">UPGRADE<span>.ID</span></div><p class="tag">Pulihkan akses akun Anda.</p>
     <form id="ff2" novalidate><label>Email terdaftar<input id="fe2" type="email" autocomplete="username" inputmode="email" required></label>
     <p id="fm" class="err" role="alert"></p><button class="btn" id="fb2">Kirim link reset password</button></form>
     <button type="button" class="lnk" id="bk2" style="margin-top:8px">Kembali ke halaman masuk</button></div>`;
@@ -209,7 +211,7 @@ function renderForgot() {
 }
 const pwField = (id, label) => `<label>${label}<div class="pw"><input id="${id}" type="password" autocomplete="new-password"><button type="button" class="eye" data-t="${id}" aria-label="Tampilkan atau sembunyikan kata sandi">${ic('eye')}</button></div></label>`;
 function renderReset() {
-  app.innerHTML = `<div class="login"><div class="brand big">UPGRADE<span>.ID</span></div><p class="tag">Buat kata sandi baru.</p>
+  app.innerHTML = `<div class="login"><img class="logo" src="logo.png" alt="UPGRADE.ID" width="80" height="80"><div class="brand big">UPGRADE<span>.ID</span></div><p class="tag">Buat kata sandi baru.</p>
     <form id="rf" novalidate>${pwField('np', 'Kata sandi baru (minimal 8 karakter)')}${pwField('cp', 'Konfirmasi kata sandi baru')}
     <p id="rm" class="err" role="alert"></p><button class="btn" id="rb">Simpan kata sandi baru</button></form>
     <button type="button" class="lnk" id="rc" style="margin-top:8px">Batal</button></div>`;
